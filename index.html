@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spielesammlung</title>
+<meta name="description" content="Alle Browser-Spiele an einem Ort.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230ea5e9'/><path d='M20 26h24a8 8 0 0 1 8 8v4a6 6 0 0 1-11 3l-2-3H25l-2 3a6 6 0 0 1-11-3v-4a8 8 0 0 1 8-8z' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b18;--panel:rgba(14,26,50,.7);--line:rgba(125,175,255,.15);--text:#e7effd;--muted:#93a7c8}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--text);
+  background:radial-gradient(1100px 600px at 10% -10%,#0d2f60,transparent 60%),radial-gradient(900px 600px at 110% 110%,#24115c,transparent 60%),var(--bg);
+  min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:48px 20px 60px}
+header{text-align:center;margin-bottom:40px}
+h1{font-family:"Chakra Petch",sans-serif;font-size:clamp(38px,7vw,72px);margin:0;letter-spacing:.06em;text-transform:uppercase;line-height:1;
+  background:linear-gradient(120deg,#e0f2fe,#38bdf8 35%,#a78bfa 70%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);margin:12px 0 0;font-size:16px}
+h2{font-family:"Chakra Petch",sans-serif;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:36px 0 14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.card{--c:#38bdf8;position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;
+  background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 18px 40px -16px var(--c)}
+.art{height:150px;position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 35%,#0b1730),#0a1226)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.card:hover .art svg{transform:scale(1.04)}
+.art svg{transition:transform .4s}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h3{margin:0;font-size:20px;font-family:"Chakra Petch",sans-serif}
+.body p{margin:0;font-size:14px;color:var(--muted);line-height:1.5;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.play{font-weight:700;font-size:14px;padding:8px 16px;border-radius:10px;background:var(--c);color:#04101f}
+.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#64748b}
+.dot.on{background:#34d399;box-shadow:0 0 8px #34d399}
+.dot.off{background:#fb7185}
+.new{position:absolute;top:12px;left:12px;z-index:2;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:999px;background:#fbbf24;color:#1c1200}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:50px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Spielesammlung</h1>
+    <p>Alle Spiele an einem Ort. Einfach anklicken und im Browser loslegen.</p>
+  </header>
+
+  <h2>🎮 Spiele</h2>
+  <div class="grid" id="games"></div>
+
+
+  <footer>Alle Spiele laufen direkt im Browser, ohne Installation. Online-Spiele verbinden sich direkt von Rechner zu Rechner.</footer>
+</div>
+
+<script>
+const BASE = 'https://liegestuetz-advent.github.io/';
+const ART = {
+  ships: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
+    <defs><pattern id="g1" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0V25H0" fill="none" stroke="rgba(125,175,255,.15)"/></pattern>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ecf8"/><stop offset="1" stop-color="#6b84a6"/></linearGradient></defs>
+    <rect width="300" height="150" fill="url(#g1)"/>
+    <g transform="translate(40 52) rotate(-8)"><path d="M0 10 L150 4 Q182 12 188 20 Q182 28 150 36 L0 30 Q-4 20 0 10Z" fill="url(#h1)" stroke="#0f172a" stroke-width="2"/>
+      <rect x="70" y="12" width="34" height="16" rx="4" fill="#f1f5f9" stroke="#0f172a"/><circle cx="135" cy="20" r="7" fill="#94a3b8" stroke="#0f172a"/><rect x="140" y="18" width="18" height="3" fill="#cbd5e1"/>
+      <path d="M8 12 L148 6" stroke="#38bdf8" stroke-width="2.5"/></g>
+    <circle cx="225" cy="110" r="16" fill="#f97316" opacity=".9"/><circle cx="225" cy="110" r="8" fill="#fde68a"/><circle cx="225" cy="110" r="26" fill="none" stroke="#f97316" stroke-opacity=".4" stroke-width="3"/>
+    <circle cx="80" cy="115" r="5" fill="#e0f2fe"/><circle cx="80" cy="115" r="12" fill="none" stroke="#7dd3fc" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M150 112 l10 -10 l10 10 l-10 10z" fill="none" stroke="#fbbf24" stroke-width="2.5"/></svg>`,
+  tanks: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
+    <circle cx="240" cy="36" r="18" fill="#fde68a" opacity=".85"/>
+    <path d="M0 110 Q50 80 100 100 T200 95 T300 105 V150 H0Z" fill="#4d7c3a"/><path d="M0 120 Q60 100 120 115 T300 118 V150 H0Z" fill="#7a5230"/>
+    <g transform="translate(46 82)"><rect x="0" y="8" width="40" height="12" rx="6" fill="#1e293b"/><path d="M6 8 Q20 -6 34 8Z" fill="#22c55e"/><rect x="20" y="0" width="28" height="4" rx="2" fill="#16a34a" transform="rotate(-30 20 2)"/></g>
+    <g transform="translate(210 78)"><rect x="0" y="8" width="40" height="12" rx="6" fill="#1e293b"/><path d="M6 8 Q20 -6 34 8Z" fill="#ef4444"/><rect x="-8" y="0" width="28" height="4" rx="2" fill="#dc2626" transform="rotate(30 20 2)"/></g>
+    <path d="M96 66 Q150 0 200 60" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 6"/><circle cx="200" cy="60" r="5" fill="#f97316"/>
+    <rect x="120" y="58" width="60" height="8" rx="4" fill="#94a3b8" opacity=".8"/></svg>`,
+  cards: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(150 150)">
+      ${[-36, -12, 12, 36].map((a, i) => `<g transform="rotate(${a}) translate(-26 -128)"><rect width="52" height="76" rx="7" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+      <text x="8" y="20" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="16" fill="${['#dc2626','#0f172a','#7c3aed','#0891b2'][i]}">${['7','K','★','Z'][i]}</text>
+      <path d="M26 30 l5 10 l11 1 l-8 7 l3 11 l-11 -6 l-11 6 l3 -11 l-8 -7 l11 -1z" fill="${['#dc2626','#0f172a','#7c3aed','#0891b2'][i]}" opacity=".85"/></g>`).join('')}
+    </g>
+    ${[[30,30],[260,40],[60,90],[240,100],[150,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fde68a"/>`).join('')}</svg>`,
+  sudoku: `<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
+    <g transform="translate(90 15)"><rect width="120" height="120" rx="8" fill="rgba(255,255,255,.06)" stroke="#a78bfa" stroke-width="2"/>
+      ${[40,80].map(v=>`<path d="M${v} 0V120M0 ${v}H120" stroke="#a78bfa" stroke-width="2"/>`).join('')}
+      ${[13.3,26.6,53.3,66.6,93.3,106.6].map(v=>`<path d="M${v} 0V120M0 ${v}H120" stroke="rgba(167,139,250,.3)"/>`).join('')}
+      ${[[0,0,5],[1,3,3],[2,6,9],[4,1,7],[3,4,1],[5,7,4],[6,2,8],[7,5,2],[8,8,6],[1,1,6],[7,7,1]].map(([r,c,n])=>`<text x="${c*13.33+6.6}" y="${r*13.33+10.5}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="10" fill="${n%2?'#e9d5ff':'#38bdf8'}">${n}</text>`).join('')}
+    </g>
+    <text x="40" y="85" font-family="Chakra Petch,sans-serif" font-size="30" font-weight="700" fill="#38bdf8" opacity=".8">VS</text>
+    <circle cx="250" cy="75" r="16" fill="none" stroke="#f472b6" stroke-width="3"/><path d="M250 65v10l6 4" stroke="#f472b6" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+};
+const GAMES = [
+  { id: 'schiffe-versenken', name: 'Flottenduell', c: '#38bdf8', art: 'ships', isNew: true,
+    desc: 'Schiffe versenken mit vier Kommandanten, eigenen Flotten und Spezialwaffen wie Torpedo, Sonar und Radar.',
+    tags: ['Online', '2 Spieler', 'gegen KI'] },
+  { id: 'Panzerduell', name: 'Panzerduell', c: '#22c55e', art: 'tanks',
+    desc: 'Panzerschlacht im Gelände: zielen, Wind beachten, Krater reißen. Mit Großbombe, Streubombe und Bohrer.',
+    tags: ['Online', '2 Spieler', 'lokal'] },
+  { id: 'zauberer', name: 'Sternstich', c: '#f472b6', art: 'cards',
+    desc: 'Online-Stichspiel mit Ansagen. Wer genau so viele Stiche holt wie angesagt, punktet.',
+    tags: ['Online', '3–6 Spieler', 'Karten'] },
+  { id: 'sudoku', name: 'Sudoku Duell', c: '#a78bfa', art: 'sudoku',
+    desc: 'Wer löst schneller? Zwei Spieler, das gleiche Sudoku, ein Wettrennen auf Zeit.',
+    tags: ['Online', '2 Spieler', 'Rätsel'] },
+];
+function card(g) {
+  const url = BASE + g.id + '/';
+  return `<a class="card" href="${url}" style="--c:${g.c}" data-url="${url}">
+    ${g.isNew ? '<span class="new">NEU</span>' : ''}
+    <div class="art">${ART[g.art]}</div>
+    <div class="body"><h3>${g.name}</h3><p>${g.desc}</p>
+      <div class="tags">${g.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="foot"><span class="status"><span class="dot"></span><span class="st">prüfe …</span></span><span class="play">Spielen ▶</span></div>
+    </div></a>`;
+}
+document.getElementById('games').innerHTML = GAMES.map(card).join('');
+// Kurz prüfen, ob die Seiten erreichbar sind
+document.querySelectorAll('.card').forEach(async a => {
+  const dot = a.querySelector('.dot'), st = a.querySelector('.st');
+  try {
+    const r = await fetch(a.dataset.url, { method: 'HEAD', cache: 'no-store' });
+    dot.classList.add(r.ok ? 'on' : 'off'); st.textContent = r.ok ? 'online' : 'nicht erreichbar';
+  } catch (e) { st.textContent = ''; dot.style.display = 'none'; }
+});
+</script>
+</body>
+</html>
